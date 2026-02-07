@@ -1,8 +1,8 @@
-# AWS Lambda EC2 Snapshot Cleanup
+AWS Lambda EC2 Snapshot Cleanup
 
 This project implements an automated solution for cleaning up old EC2 snapshots using AWS Lambda. The Lambda function runs within a VPC and automatically deletes snapshots older than one year (configurable).
 
-## Overview
+Overview
 
 The solution consists of:
 
@@ -12,7 +12,7 @@ The solution consists of:
 4. EventBridge Rule: Scheduled trigger to run the cleanup function daily
 5. CloudWatch Logs: Automatic logging for monitoring and debugging
 
-## Architecture
+Architecture
 
 Components and their relationships:
 
@@ -118,9 +118,9 @@ Data Flow:
 6. Lambda writes logs and metrics to CloudWatch
 ```
 
-## Infrastructure as Code (IaC)
+Infrastructure as Code (IaC)
 
-### Why Terraform?
+Why Terraform?
 
 Terraform was chosen as the IaC tool for the following reasons:
 
@@ -130,7 +130,7 @@ Terraform was chosen as the IaC tool for the following reasons:
 4. Declarative Syntax: Clear, readable configuration files
 5. Plan Before Apply: Preview changes before making them
 
-### Infrastructure Components
+Infrastructure Components
 
 The Terraform configuration creates:
 
@@ -171,7 +171,7 @@ The Terraform configuration creates:
 10. Lambda Permission
     - Allows EventBridge to invoke the Lambda function
 
-## Prerequisites
+Prerequisites
 
 Before deploying, ensure you have:
 
@@ -181,11 +181,11 @@ Before deploying, ensure you have:
    aws configure
    ```
 3. Terraform (>= 1.0) installed
-   - Download from: https://www.terraform.io/downloads
+   - Download from terraform.io
 4. Python 3.11 (for local testing, Lambda uses AWS runtime)
 5. zip utility (for creating deployment package)
 
-### Required AWS Permissions
+Required AWS Permissions
 
 Your AWS credentials need permissions to create:
 - VPC, Subnets, Internet Gateways, NAT Gateways
@@ -195,23 +195,23 @@ Your AWS credentials need permissions to create:
 - Security Groups
 - Route Tables
 
-## Deployment
+Deployment
 
-### Option 1: Using Deployment Scripts (Recommended)
+Option 1: Using Deployment Scripts (Recommended)
 
-#### Linux/macOS:
+Linux/macOS:
 ```bash
 chmod +x deploy.sh
 ./deploy.sh
 ```
 
-#### Windows (PowerShell):
+Windows (PowerShell):
 ```powershell
 .\deploy.ps1
 ```
 
 
-#### Step 2: Configure Terraform Variables
+Step 2: Configure Terraform Variables
 
 Copy the example variables file and modify as needed:
 ```bash
@@ -220,14 +220,14 @@ cp terraform.tfvars.example terraform.tfvars
 # Edit terraform.tfvars with your preferred values
 ```
 
-#### Step 3: Initialize Terraform
+Step 3: Initialize Terraform
 
 ```bash
 cd terraform
 terraform init
 ```
 
-#### Step 4: Review and Apply
+Step 4: Review and Apply
 
 ```bash
 # Review the planned changes
@@ -237,7 +237,7 @@ terraform plan
 terraform apply
 ```
 
-#### Step 5: Verify Deployment
+Step 5: Verify Deployment
 
 ```bash
 # View outputs
@@ -247,9 +247,9 @@ terraform output
 aws lambda invoke --function-name <function-name> response.json
 ```
 
-## Configuration
+Configuration
 
-### Terraform Variables
+Terraform Variables
 
 Edit `terraform/terraform.tfvars` or pass variables via command line:
 
@@ -262,20 +262,20 @@ Edit `terraform/terraform.tfvars` or pass variables via command line:
 | `snapshot_age_days` | Age threshold in days | `365` |
 | `schedule_expression` | EventBridge schedule | `rate(1 day)` |
 
-### Lambda Environment Variables
+Lambda Environment Variables
 
 The Lambda function uses these environment variables (set automatically by Terraform):
 
 - `SNAPSHOT_AGE_DAYS`: Number of days after which snapshots are deleted (default: 365)
 - `AWS_REGION`: AWS region for EC2 operations
 
-### Schedule Expression Examples
+Schedule Expression Examples
 
 - Daily at 2 AM UTC: `cron(0 2 * * ? *)`
 - Weekly: `rate(7 days)`
 - Every 12 hours: `rate(12 hours)`
 
-## Configuring Lambda VPC Settings
+Configuring Lambda VPC Settings
 
 The Lambda function is automatically configured to run in the VPC by Terraform. The configuration includes:
 
@@ -299,9 +299,9 @@ aws lambda update-function-configuration \
   --vpc-config SubnetIds=<subnet-id>,SecurityGroupIds=<sg-id>
 ```
 
-## Monitoring
+Monitoring
 
-### CloudWatch Logs
+CloudWatch Logs
 
 The Lambda function automatically logs to CloudWatch Logs. View logs:
 
@@ -317,7 +317,7 @@ Or via AWS Console:
 1. Go to CloudWatch → Log groups
 2. Find `/aws/lambda/<function-name>`
 
-### CloudWatch Metrics
+CloudWatch Metrics
 
 Monitor Lambda execution metrics:
 
@@ -328,7 +328,7 @@ Monitor Lambda execution metrics:
    - `Errors`: Number of errors
    - `Throttles`: Number of throttled invocations
 
-### Lambda Function Response
+Lambda Function Response
 
 The function returns a summary JSON:
 
@@ -344,7 +344,7 @@ The function returns a summary JSON:
 }
 ```
 
-### Setting Up Alarms
+Setting Up Alarms
 
 Create CloudWatch alarms for monitoring:
 
@@ -362,7 +362,7 @@ aws cloudwatch put-metric-alarm \
   --dimensions Name=FunctionName,Value=<function-name>
 ```
 
-## Assumptions
+Assumptions
 
 The following assumptions were made during implementation:
 
@@ -375,9 +375,9 @@ The following assumptions were made during implementation:
 7. Permissions: Lambda has permissions to describe and delete all snapshots in the region
 8. Runtime: Python 3.11 (latest stable at time of implementation)
 
-## Troubleshooting
+Troubleshooting
 
-### Lambda Function Not Executing
+Lambda Function Not Executing
 
 1. Check EventBridge Rule:
    ```bash
@@ -391,20 +391,20 @@ The following assumptions were made during implementation:
 
 3. Check CloudWatch Logs for errors
 
-### Lambda Cannot Access EC2 API
+Lambda Cannot Access EC2 API
 
 1. Check VPC Configuration: Ensure NAT Gateway is running
 2. Check Security Group: Verify outbound HTTPS (443) is allowed
 3. Check IAM Permissions: Verify Lambda role has EC2 permissions
 
-### Snapshots Not Being Deleted
+Snapshots Not Being Deleted
 
 1. Check Logs: Review CloudWatch Logs for specific error messages
 2. Verify Age: Check if snapshots are actually older than threshold
 3. Check Permissions: Ensure Lambda has `ec2:DeleteSnapshot` permission
 4. Check Snapshot State: Snapshots in use cannot be deleted
 
-### Terraform Errors
+Terraform Errors
 
 1. State Lock: If Terraform is stuck, check for state locks:
    ```bash
@@ -416,7 +416,7 @@ The following assumptions were made during implementation:
    terraform providers
    ```
 
-## Cleanup
+Cleanup
 
 To destroy all resources:
 

@@ -1,5 +1,5 @@
 
-## Prerequisites Check
+Prerequisites Check
 
 ```bash
 # Check AWS CLI
@@ -11,9 +11,9 @@ terraform version
 # Check Python
 python3 --version
 ```
-## Deployment
+Deployment
 
-### Step 1: Configure AWS Credentials
+Step 1: Configure AWS Credentials
 
 ```bash
 aws configure
@@ -23,7 +23,7 @@ aws configure
 # Enter default output format (json)
 ```
 
-### Step 2: Configure Variables (Optional)
+Step 2: Configure Variables (Optional)
 
 ```bash
 cd terraform
@@ -32,7 +32,7 @@ cp terraform.tfvars.example terraform.tfvars
 cd ..
 ```
 
-### Step 3: Deploy
+Step 3: Deploy
 
 **Linux/macOS:**
 ```bash
@@ -45,7 +45,7 @@ chmod +x deploy.sh
 .\deploy.ps1
 ```
 
-### Step 4: Verify
+Step 4: Verify
 
 ```bash
 # View Terraform outputs
@@ -58,7 +58,7 @@ chmod +x test-lambda.sh
 ./test-lambda.sh
 ```
 
-## Infrastructure That Gets Created
+Infrastructure That Gets Created
 
 - VPC with private subnet
 - NAT Gateway for internet access
@@ -67,14 +67,14 @@ chmod +x test-lambda.sh
 - EventBridge rule (daily schedule)
 - CloudWatch Logs group
 
-## Tweaks that can be made
+Tweaks that can be made
 
 - Check CloudWatch Logs after 24 hours
 - Modify the schedule `schedule_expression` in Terraform if needed
 - Change the age threshold -  Update `snapshot_age_days` variable
 - Alerts?: Create CloudWatch alarms for errors
 
-## Cleanup
+Cleanup
 
 To remove all resources:
 

@@ -1,10 +1,10 @@
-# Architecture Diagram
+Architecture Diagram
 
-## System Architecture
+System Architecture
 
 This document provides a detailed visual representation of the AWS Lambda Snapshot Cleanup solution architecture.
 
-## High-Level Architecture
+High-Level Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -99,16 +99,16 @@ This document provides a detailed visual representation of the AWS Lambda Snapsh
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-## Data Flow
+Data Flow
 
-### 1. Scheduled Trigger
+1. Scheduled Trigger
 ```
 EventBridge Rule (Daily Schedule)
     ↓
 Invokes Lambda Function
 ```
 
-### 2. Lambda Execution
+2. Lambda Execution
 ```
 Lambda Function Starts
     ↓
@@ -125,7 +125,7 @@ Deletes Old Snapshots
 Logs Results to CloudWatch
 ```
 
-### 3. Network Flow
+3. Network Flow
 ```
 Lambda (Private Subnet)
     ↓
@@ -140,15 +140,15 @@ Internet Gateway
 AWS EC2 API (HTTPS)
 ```
 
-## Component Details
+Component Details
 
-### EventBridge Rule
+EventBridge Rule
 - Type: Scheduled Rule
 - Schedule: `rate(1 day)` (configurable)
 - Target: Lambda Function
 - Purpose: Automatically trigger cleanup daily
 
-### Lambda Function
+Lambda Function
 - **Runtime**: Python 3.11
 - **Timeout**: 300 seconds (5 minutes)
 - **Memory**: Default (128 MB)
@@ -157,36 +157,36 @@ AWS EC2 API (HTTPS)
   - `SNAPSHOT_AGE_DAYS`: 365 (configurable)
   - `AWS_REGION`: us-west-2 (configurable)
 
-### VPC Components
+VPC Components
 - **VPC**: 10.0.0.0/16
 - **Private Subnet**: 10.0.1.0/24
 - **NAT Gateway**: Required for outbound internet access
 - **Internet Gateway**: Required for NAT Gateway
 - **Route Table**: Routes private subnet traffic via NAT
 
-### Security Group
+Security Group
 - Inbound: None (Lambda doesn't accept inbound connections)
 - Outbound: HTTPS (443) to 0.0.0.0/0 for AWS API calls
 
-### IAM Role
+IAM Role
 - Trust Policy: Allows Lambda service to assume role
 - Policies:
   - EC2 permissions (describe/delete snapshots)
   - VPC execution permissions
   - CloudWatch Logs permissions
 
-### EC2 Service
+EC2 Service
 - Operations:
   - `DescribeSnapshots`: List all snapshots
   - `DeleteSnapshot`: Delete identified old snapshots
 - Scope: All snapshots owned by the account in the region
 
-### CloudWatch
+CloudWatch
 - Logs: Automatic log group creation
 - Metrics: Automatic metric collection
 - Retention: Default (never expire, configurable)
 
-## Security Architecture
+Security Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -211,29 +211,29 @@ AWS EC2 API (HTTPS)
 └─────────────────────────────────────────────────────────┘
 ```
 
-## Cost Considerations
+Cost Considerations
 
-### Components with Costs:
+Components with Costs:
 - NAT Gateway: ~$0.045/hour + data processing
 - Elastic IP: Free when attached to NAT Gateway
 - Lambda: Pay per invocation (first 1M free)
 - CloudWatch Logs: $0.50/GB ingested
 - EventBridge: Free for scheduled rules
 
-### Cost Optimization Tips:
+Cost Optimization Tips:
 - Use existing VPC infrastructure if available
 - Consider VPC endpoints for AWS services (reduces NAT Gateway data costs)
 - Set appropriate CloudWatch Logs retention
 - Monitor Lambda execution time to optimize timeout
 
-## Scalability
+Scalability
 
 - Lambda: Automatically scales to handle concurrent executions
 - VPC: Can add additional subnets for high availability
 - NAT Gateway: Can handle multiple Lambda functions
 - EventBridge: No limits on scheduled rules
 
-## High Availability
+High Availability
 
 Current design uses single AZ. For HA:
 - Deploy Lambda in multiple subnets across AZs
